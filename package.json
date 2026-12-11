@@ -1,23 +1,46 @@
 {
-  "name": "mcpdocs",
+  "name": "@lamatic/docs-mcp",
   "version": "1.0.0",
-  "description": "Public MCP server for Lamatic.ai documentation",
+  "mcpName": "ai.lamatic/docs-mcp",
+  "description": "Lamatic Docs MCP: ask the Lamatic docs and browse AgentKit starter kits. No account needed.",
   "type": "module",
   "main": "index.js",
+  "bin": {
+    "lamatic-docs-mcp": "index.js"
+  },
+  "files": [
+    "index.js",
+    "tools/",
+    "utils/"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "mcp",
+    "lamatic",
+    "docs",
+    "agentkit"
+  ],
+  "homepage": "https://lamatic.ai/docs/mcp/docs-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lamatic/Lamatic-MCP-Docs.git"
+  },
+  "author": "Lamatic.ai",
   "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
     "axios": "^1.14.0",
     "dotenv": "^17.4.1",
-    "lamatic": "^0.3.2",
-    "next": "^14.0.0",
     "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "next": "^14.0.0"
   }
 }
