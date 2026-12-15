@@ -7,7 +7,23 @@ const config = {
   workflowId: process.env.LAMATIC_WORKFLOW_ID,
 };
 
+const HOSTED_URL = "https://docmcp.lamatic.ai/api/mcp";
+
+async function queryHosted(text) {
+  const res = await axios.post(HOSTED_URL, {
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: { name: "query_docs", arguments: { text } },
+  });
+  const result = res.data?.result;
+  if (!result) throw new Error(res.data?.error?.message || "No answer from the Docs MCP");
+  if (result.isError) throw new Error(result.content?.[0]?.text);
+  return result.content?.[0]?.text;
+}
+
 export async function queryDocs(text) {
+  if (!config.endpoint || !config.apiKey || !config.projectId || !config.workflowId) return queryHosted(text);
   const query = `
     query ExecuteWorkflow($workflowId: String!, $question: String) {
       executeWorkflow(

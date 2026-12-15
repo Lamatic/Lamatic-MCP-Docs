@@ -1,14 +1,22 @@
 # Lamatic Docs MCP
 
-## Installation
+## Use it
 
-```bash
-git clone <repo-url>
-cd mcpdocs
-npm install
+Hosted, no install and no account: `https://docmcp.lamatic.ai/api/mcp`.
+
+Local, over stdio:
+
+```json
+{
+  "mcpServers": {
+    "lamatic-docs": { "command": "npx", "args": ["-y", "@lamatic/docs-mcp"] }
+  }
+}
 ```
 
-## Configuration
+It needs no configuration: `query_docs` forwards to the hosted endpoint unless the `LAMATIC_*` variables below are set.
+
+## Configuration (self-hosting)
 
 Create a `.env` file in the root with the following variables:
 

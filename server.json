@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.lamatic/docs-mcp",
+  "title": "Lamatic Docs",
+  "description": "Ask the Lamatic docs and browse AgentKit starter kits. No account needed.",
+  "version": "1.0.0",
+  "websiteUrl": "https://lamatic.ai/docs/mcp/docs-mcp",
+  "remotes": [{ "type": "streamable-http", "url": "https://docmcp.lamatic.ai/api/mcp" }],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@lamatic/docs-mcp",
+      "version": "1.0.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

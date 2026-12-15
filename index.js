@@ -1,15 +1,8 @@
+#!/usr/bin/env node
 import "dotenv/config";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { TOOLS } from "./tools/registry.js";
-
-const requiredEnv = ["LAMATIC_ENDPOINT", "LAMATIC_API_KEY", "LAMATIC_PROJECT_ID", "LAMATIC_WORKFLOW_ID"];
-const missing = requiredEnv.filter((k) => !process.env[k]);
-
-if (missing.length > 0) {
-  process.stderr.write(`Missing env vars: ${missing.join(", ")}\n`);
-  process.exit(1);
-}
 
 const server = new McpServer({ name: "lamatic-docs-mcp", version: "1.0.0" });
 
