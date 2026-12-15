@@ -25,14 +25,14 @@ export const TOOLS = [
   {
     name: "query_docs",
     description:
-      "Ask any question about Lamatic.ai documentation. Uses RAG to search across all indexed docs and return a precise answer.",
+      "Ask any question about Lamatic.ai documentation. Uses the current MCP guide for supported MCP topics and indexed documentation for other questions.",
     surfaces: ["stdio", "http"],
     schema: z.object({
       text: z.string().describe("The question to ask, e.g. 'How do I set up a GraphQL trigger?'"),
     }),
-    handler: async ({ text }) => {
+    handler: async ({ text }, { hosted = false } = {}) => {
       try {
-        const answer = await queryDocs(text);
+        const answer = await queryDocs(text, { hosted });
         return { content: [{ type: "text", text: answer }] };
       } catch (err) {
         return { content: [{ type: "text", text: `Error: ${err.message}` }], isError: true };

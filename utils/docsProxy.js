@@ -22,8 +22,62 @@ async function queryHosted(text) {
   return result.content?.[0]?.text;
 }
 
-export async function queryDocs(text) {
-  if (!config.endpoint || !config.apiKey || !config.projectId || !config.workflowId) return queryHosted(text);
+const MCP_GUIDE = "https://lamatic.ai/docs/mcp/lamatic-mcp";
+
+// These operations can reach the published guide before the search index.
+// Match the topic only. Always read the instructions from the canonical page.
+const topics = [
+  {
+    heading: "Compare flow versions",
+    pattern: /\b(?:flow (?:versions?|history|diffs?)|github(?:-backed)? (?:flow |version )?history|compare (?:flow )?(?:versions|commits)|history and diff)\b/i,
+  },
+  {
+    heading: "Set a project secret",
+    pattern: /\b(?:setup_secret|(?:set up|add|replace|create|rotate) (?:a |an )?(?:project )?secret)s?\b/i,
+  },
+  {
+    heading: "Find runs by your own IDs",
+    pattern: /\b(?:sessionId|userId|custom run (?:id|identifier)s?|session ids?|run tags?)\b/i,
+  },
+  {
+    heading: "Retry a failed run",
+    pattern: /\b(?:retry|retries|retrying|from_failed_node)\b/i,
+    context: /\b(?:runs?|flows?|execution|run_flow|from_failed_node)\b/i,
+  },
+];
+
+async function readGuide(text) {
+  if (!/\b(?:mcp|setup_secret|from_failed_node|run_flow|github-backed flow history|retry a failed run)\b/i.test(text)) return;
+  const matches = topics.filter(({ pattern, context }) =>
+    pattern.test(text) && (!context || context.test(text))
+  );
+  if (!matches.length) return;
+
+  const { data } = await axios.get(MCP_GUIDE + ".md", {
+    timeout: 4000,
+    maxContentLength: 128 * 1024,
+    maxRedirects: 0,
+    responseType: "text",
+  });
+  const sections = data.replaceAll("\r\n", "\n").split(/^#{1,6} /m);
+  const excerpts = [];
+  for (const { heading } of matches) {
+    const section = sections.find((part) => part.startsWith(heading + "\n"));
+    if (!section) return;
+    const anchor = heading.toLowerCase().replaceAll(" ", "-");
+    excerpts.push("### " + section.trim() + "\n\n[Lamatic MCP guide](" + MCP_GUIDE + "#" + anchor + ")");
+  }
+  return excerpts.join("\n\n");
+}
+
+export async function queryDocs(text, { hosted = false } = {}) {
+  const configured = config.endpoint && config.apiKey && config.projectId && config.workflowId;
+  if (!configured && !hosted) return queryHosted(text);
+
+  const excerpt = await readGuide(text).catch(() => undefined);
+  if (excerpt) return excerpt;
+  if (!configured) throw new Error("Documentation search is unavailable. Please try again later.");
+
   const query = `
     query ExecuteWorkflow($workflowId: String!, $question: String) {
       executeWorkflow(

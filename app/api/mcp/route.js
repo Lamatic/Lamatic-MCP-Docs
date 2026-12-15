@@ -37,7 +37,7 @@ async function handleMCPMessage(body) {
 
     try {
       const parsedArgs = tool.schema.parse(args ?? {});
-      const result = await tool.handler(parsedArgs);
+      const result = await tool.handler(parsedArgs, { hosted: true });
       return { jsonrpc: "2.0", id, result };
     } catch (err) {
       return {
